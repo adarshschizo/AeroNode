@@ -36,12 +36,13 @@ npm run prod:up
 ```
 
 This will:
-- Build the backend Docker image
-- Start 6 services with health checks:
+- Build the backend and frontend Docker images
+- Start 7 services with health checks:
   - PostgreSQL (database)
   - Mosquitto (MQTT broker)
   - Redis (cache)
   - Backend (Fastify API)
+  - Frontend (React static build)
   - Nginx (reverse proxy on port 80)
   - Prometheus (metrics)
 
@@ -59,7 +60,8 @@ Checks:
 
 ### 5. Access Services
 
-- **API**: http://localhost/
+- **Frontend UI**: http://localhost/
+- **API base**: http://localhost/v1/
 - **Metrics**: http://localhost/metrics (Prometheus format)
 - **Monitoring**: http://localhost:9090 (Prometheus UI)
 - **Admin Panel**: http://localhost/admin

@@ -6,6 +6,7 @@ AeroGrid is a DePIN startup blueprint and MVP codebase for real-time air quality
 
 - `apps/backend`: Fastify + TypeScript API for device registry, telemetry ingestion, and proof scoring.
 - `apps/contracts`: Solidity contracts for on-chain device registry and proof checkpoints.
+- `apps/frontend`: React + Vite operations frontend for city, industrial, and operator monitoring views.
 - `docs`: Architecture, deployment, tokenomics, and SLA/KPI standards.
 - `ops`: SQL schema, sample payloads, and local infra assets.
 
@@ -57,6 +58,14 @@ npm install
 npm run dev
 ```
 
+1. Frontend setup:
+
+```bash
+cd apps/frontend
+npm install
+npm run dev
+```
+
 1. Contracts setup:
 
 ```bash
@@ -88,3 +97,9 @@ npm run prod:logs
 npm run prod:preflight
 npm run prod:down
 ```
+
+## Frontend Notes
+
+- Default local frontend URL: `http://localhost:5173`.
+- Default backend API URL for local development is proxied to `http://localhost:8080` via Vite.
+- For direct API targets (without proxy), set `VITE_API_BASE_URL` in your environment.

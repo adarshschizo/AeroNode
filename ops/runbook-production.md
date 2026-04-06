@@ -28,6 +28,7 @@ This starts:
 - `mosquitto`
 - `redis`
 - `backend`
+- `frontend`
 - `nginx`
 - `prometheus`
 
@@ -36,7 +37,7 @@ This starts:
 Readiness:
 
 ```bash
-curl -X GET "http://localhost:8080/ready"
+curl -X GET "http://localhost/ready"
 ```
 
 Metrics:
@@ -49,6 +50,19 @@ Prometheus UI:
 
 ```bash
 http://localhost:9090
+```
+
+Frontend UI:
+
+```bash
+http://localhost/
+```
+
+Backend dashboard/admin (legacy server-rendered pages):
+
+```bash
+http://localhost/dashboard
+http://localhost/admin
 ```
 
 ## 4) Observe runtime

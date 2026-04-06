@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "workspaces": [
     "apps/backend",
-    "apps/contracts"
+    "apps/contracts",
+    "apps/frontend"
   ],
   "scripts": {
     "dev:backend": "npm --workspace apps/backend run dev",
+    "dev:frontend": "npm --workspace apps/frontend run dev",
     "build:backend": "npm --workspace apps/backend run build",
+    "build:frontend": "npm --workspace apps/frontend run build",
     "test:contracts": "npm --workspace apps/contracts run test",
     "prod:up": "docker compose -f docker-compose.prod.yml up -d --build",
     "prod:down": "docker compose -f docker-compose.prod.yml down",
