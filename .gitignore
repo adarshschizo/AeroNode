@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime
+tmp/
+temp/
+.cache/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Solidity
+artifacts/
+cache/
+typechain-types/
+coverage/
+.deployment/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Optional npm cache
+.npm/
+
+# Lock files for monorepo
+package-lock.json

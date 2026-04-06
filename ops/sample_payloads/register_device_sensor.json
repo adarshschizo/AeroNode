@@ -1,0 +1,10 @@
+{
+  "deviceId": "sensor-city-001",
+  "type": "sensor",
+  "zoneId": "city-core-a",
+  "lat": 12.9716,
+  "lon": 77.5946,
+  "calibrationDate": "2026-03-20T06:00:00.000Z",
+  "firmwareVersion": "2.1.0",
+  "secret": "sensor-city-001-secret"
+}

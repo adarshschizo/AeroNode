@@ -1,0 +1,107 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: aerogrid-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aerogrid}
+      POSTGRES_USER: ${POSTGRES_USER:-aerogrid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aerogrid} -d ${POSTGRES_DB:-aerogrid}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: aerogrid-mosquitto-prod
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: aerogrid-redis-prod
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: aerogrid-backend-prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      API_KEY: ${API_KEY:-replace-with-operator-key}
+      DEFAULT_DEVICE_SECRET: ${DEFAULT_DEVICE_SECRET:-change-me}
+      MAX_CALIBRATION_AGE_DAYS: ${MAX_CALIBRATION_AGE_DAYS:-30}
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-aerogrid}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-aerogrid}
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+      MQTT_TELEMETRY_TOPIC: ${MQTT_TELEMETRY_TOPIC:-aerogrid/telemetry}
+      CHAIN_ANCHOR_ENABLED: ${CHAIN_ANCHOR_ENABLED:-false}
+      CHAIN_RPC_URL: ${CHAIN_RPC_URL:-http://127.0.0.1:8545}
+      CHAIN_PRIVATE_KEY: ${CHAIN_PRIVATE_KEY:-}
+      CHAIN_REGISTRY_ADDRESS: ${CHAIN_REGISTRY_ADDRESS:-}
+      CHAIN_ANCHOR_INTERVAL_MS: ${CHAIN_ANCHOR_INTERVAL_MS:-30000}
+      CHAIN_ANCHOR_BATCH_SIZE: ${CHAIN_ANCHOR_BATCH_SIZE:-10}
+      CHAIN_ANCHOR_BACKOFF_BASE_MS: ${CHAIN_ANCHOR_BACKOFF_BASE_MS:-30000}
+      CHAIN_ANCHOR_BACKOFF_MAX_MS: ${CHAIN_ANCHOR_BACKOFF_MAX_MS:-3600000}
+      CHAIN_ANCHOR_MAX_ATTEMPTS: ${CHAIN_ANCHOR_MAX_ATTEMPTS:-6}
+      REPORT_EXPORT_ENABLED: ${REPORT_EXPORT_ENABLED:-true}
+      REPORT_EXPORT_INTERVAL_MS: ${REPORT_EXPORT_INTERVAL_MS:-3600000}
+      REPORT_EXPORT_DIR: ${REPORT_EXPORT_DIR:-../../ops/reports}
+      REPORT_EXPORT_FORMAT: ${REPORT_EXPORT_FORMAT:-json}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-jwt-secret}
+      AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:-aerogrid}
+      AUTH_JWT_AUDIENCE: ${AUTH_JWT_AUDIENCE:-aerogrid-ops}
+      AUTH_JWT_REQUIRED_FOR_PRIVILEGED: ${AUTH_JWT_REQUIRED_FOR_PRIVILEGED:-true}
+      AUTH_ALLOW_TOKEN_MINT: ${AUTH_ALLOW_TOKEN_MINT:-false}
+      QUARANTINE_SLA_MINUTES: ${QUARANTINE_SLA_MINUTES:-720}
+      QUARANTINE_REMINDER_MINUTES: ${QUARANTINE_REMINDER_MINUTES:-360}
+      QUARANTINE_ESCALATION_MINUTES: ${QUARANTINE_ESCALATION_MINUTES:-1440}
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:8080/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: aerogrid-nginx-prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./ops/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: aerogrid-prometheus-prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./ops/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_prod_data:/prometheus
+    ports:
+      - "9090:9090"
+
+volumes:
+  postgres_prod_data:
+  prometheus_prod_data:

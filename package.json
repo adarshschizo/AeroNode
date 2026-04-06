@@ -1,0 +1,18 @@
+{
+  "name": "aerogrid-depin",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/backend",
+    "apps/contracts"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace apps/backend run dev",
+    "build:backend": "npm --workspace apps/backend run build",
+    "test:contracts": "npm --workspace apps/contracts run test",
+    "prod:up": "docker compose -f docker-compose.prod.yml up -d --build",
+    "prod:down": "docker compose -f docker-compose.prod.yml down",
+    "prod:logs": "docker compose -f docker-compose.prod.yml logs -f backend",
+    "prod:preflight": "powershell -ExecutionPolicy Bypass -File ops/scripts/preflight-prod.ps1"
+  }
+}
